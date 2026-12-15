@@ -10,7 +10,7 @@ import './layout/layout-circle';
 import './layout/layout-square';
 import './layout/layout-list';
 
-import { HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState } from 'home-assistant-js-websocket';
 
 import {
 	CentreEntity,
@@ -109,7 +109,7 @@ export class GivTCPPowerFlowCard extends LitElement implements LovelaceCard {
 		});
 	}
 	private get _custom1Extra(): string | undefined {
-		const entity: HassEntity = this.hass.states[this._config?.custom1_extra_sensor];
+		const entity: HassEntityState = this.hass.states[this._config?.custom1_extra_sensor];
 		return !entity || !this._custom1Enabled ? undefined : this.getFormatedState(entity);
 	}
 	private get _custom2Extra(): string | undefined {
@@ -151,7 +151,7 @@ export class GivTCPPowerFlowCard extends LitElement implements LovelaceCard {
 	private get _detailsEnabled(): boolean {
 		return this._config?.details_enabled === undefined ? DETAILS_ENABLED_DEFAULT : this._config?.details_enabled;
 	}
-	private get _detailEntities(): HassEntity[] {
+	private get _detailEntities(): HassEntityState[] {
 		return this._detailsEnabled ? this._config?.detail_entities?.map((e: string) => this.hass.states[e]) : [];
 	}
 	private get _epsTotal(): FlowTotal | undefined {
@@ -274,7 +274,7 @@ export class GivTCPPowerFlowCard extends LitElement implements LovelaceCard {
 		}
 		const values = sensorIds
 			.map((entityId) => this.hass.states[entityId])
-			.filter((entity): entity is HassEntity => entity !== undefined)
+			.filter((entity): entity is HassEntityState => entity !== undefined)
 			.map((entity) => this.getStateAsWatts(entity))
 			.filter((value) => value > 0);
 
@@ -427,14 +427,14 @@ export class GivTCPPowerFlowCard extends LitElement implements LovelaceCard {
 	private get _batteryEnabled(): boolean {
 		return this._config?.battery_enabled === undefined ? true : this._config?.battery_enabled;
 	}
-	private getFormatedState(entity: HassEntity): string {
+	private getFormatedState(entity: HassEntityState): string {
 		return `${entity?.state}${entity?.attributes.unit_of_measurement || ''}`;
 	}
-	private parseNumericState(entity: HassEntity): number | undefined {
+	private parseNumericState(entity: HassEntityState): number | undefined {
 		const value = parseFloat(entity.state);
 		return Number.isFinite(value) ? value : undefined;
 	}
-	private getStateAsWatts(entity: HassEntity): number {
+	private getStateAsWatts(entity: HassEntityState): number {
 		const value = this.parseNumericState(entity);
 		if (value === undefined) {
 			return 0;
@@ -524,7 +524,7 @@ export class GivTCPPowerFlowCard extends LitElement implements LovelaceCard {
 	}
 	private getDemoPowerForFlow(from: string, to: string): number | undefined {
 		const inverter = this._primaryInverter;
-		let entity: HassEntity | undefined;
+		let entity: HassEntityState | undefined;
 		if (to === 'custom1') {
 			entity = entity = this.hass.states[this._config?.custom1_sensor];
 		} else if (to === 'custom2') {
