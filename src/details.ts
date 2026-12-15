@@ -1,11 +1,11 @@
 import { html, LitElement, TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState } from 'home-assistant-js-websocket';
 import { fireEvent } from 'custom-card-helpers';
 
 @customElement('givtcp-power-flow-card-details')
 export class GivTCPPowerFlowCardDetails extends LitElement {
-	@property() entities!: HassEntity[];
+	@property() entities!: HassEntityState[];
 	constructor() {
 		super();
 		this.addEventListener('click', (e) => {
